@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Edit Post · DevBlog</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="brand">DevBlog</a>
+  <div class="nav-links" id="nav-links"></div>
+</nav>
+
+<div class="container">
+  <div class="card">
+    <h1>Edit Post</h1>
+    <p class="error-msg" id="error-msg"></p>
+    <form id="post-form">
+      <div>
+        <label for="title">Title</label>
+        <input type="text" id="title" required>
+      </div>
+      <div>
+        <label for="content">Content</label>
+        <textarea id="content" rows="10" required></textarea>
+      </div>
+      <button type="submit" class="btn">Save Changes</button>
+    </form>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+<script>
+if (!getToken()) window.location.href = 'login.html';
+
+const params = new URLSearchParams(window.location.search);
+const postId = params.get('id');
+if (!postId) window.location.href = 'index.html';
+
+async function loadPost() {
+  try {
+    const post = await apiFetch(`/posts/${postId}`);
+    const user = getUser();
+    if (!user || post.author_id !== user.id) {
+      alert('You can only edit your own posts');
+      window.location.href = `post.html?id=${postId}`;
+      return;
+    }
+    document.getElementById('title').value = post.title;
+    document.getElementById('content').value = post.content;
+  } catch (err) {
+    alert(err.message);
+    window.location.href = 'index.html';
+  }
+}
+loadPost();
+
+document.getElementById('post-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const errorMsg = document.getElementById('error-msg');
+  errorMsg.style.display = 'none';
+
+  const title = document.getElementById('title').value.trim();
+  const content = document.getElementById('content').value.trim();
+
+  try {
+    await apiFetch(`/posts/${postId}`, {
+      method: 'PUT',
+      body: JSON.stringify({ title, content })
+    });
+    window.location.href = `post.html?id=${postId}`;
+  } catch (err) {
+    errorMsg.textContent = err.message;
+    errorMsg.style.display = 'block';
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>New Post · DevBlog</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="brand">DevBlog</a>
+  <div class="nav-links" id="nav-links"></div>
+</nav>
+
+<div class="container">
+  <div class="card">
+    <h1>Write a New Post</h1>
+    <p class="error-msg" id="error-msg"></p>
+    <form id="post-form">
+      <div>
+        <label for="title">Title</label>
+        <input type="text" id="title" required>
+      </div>
+      <div>
+        <label for="content">Content</label>
+        <textarea id="content" rows="10" required></textarea>
+      </div>
+      <button type="submit" class="btn">Publish Post</button>
+    </form>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+<script>
+// Guard: must be logged in
+if (!getToken()) {
+  window.location.href = 'login.html';
+}
+
+document.getElementById('post-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const errorMsg = document.getElementById('error-msg');
+  errorMsg.style.display = 'none';
+
+  const title = document.getElementById('title').value.trim();
+  const content = document.getElementById('content').value.trim();
+
+  try {
+    const post = await apiFetch('/posts', {
+      method: 'POST',
+      body: JSON.stringify({ title, content })
+    });
+    window.location.href = `post.html?id=${post.id}`;
+  } catch (err) {
+    errorMsg.textContent = err.message;
+    errorMsg.style.display = 'block';
+  }
+});
+</script>
+</body>
+</html>
